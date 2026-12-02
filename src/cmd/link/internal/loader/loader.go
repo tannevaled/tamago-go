@@ -2518,6 +2518,7 @@ var blockedLinknames = map[string][]string{
 	"runtime.rt0_arm_tamago":     {""}, // used by external runtime/goos.CPUInit overlay
 	"runtime.rt0_loong64_tamago": {""}, // used by external runtime/goos.CPUInit overlay
 	"runtime.rt0_riscv64_tamago": {""}, // used by external runtime/goos.CPUInit overlay
+	"runtime.rt0_s390x_tamago":   {""}, // used by external runtime/goos.CPUInit overlay
 	"runtime.sigRelay":           {"os/signal"},
 }
 

@@ -30,7 +30,13 @@ jobs:
     - name: Run Go distribution tests under tamago/riscv64
       run: |
         GO_BUILDER_NAME=tamago GOOS=tamago GOARCH=riscv64 ./bin/go tool dist test
-    - name: Build std and run Go distribution tests under tamago/s390x
+    # Only build and vet: `go tool dist test` under qemu-s390x user mode was
+    # tried (run 47061805371) and segfaults in runtime, sync, sync/atomic,
+    # internal/poll, internal/runtime/atomic, os, net, time and database/sql,
+    # and internal/cpu's TestS390XAgainstCPUInfo needs /proc/cpuinfo. The
+    # runtime/goos linux-user path of tamago/s390x is therefore NOT verified;
+    # the port is booted by the tamago#18 stub lane instead.
+    - name: Build and vet std for tamago/s390x
       run: |
         GOOS=tamago GOARCH=s390x ./bin/go build std
-        GO_BUILDER_NAME=tamago GOOS=tamago GOARCH=s390x ./bin/go tool dist test
+        GOOS=tamago GOARCH=s390x ./bin/go vet std

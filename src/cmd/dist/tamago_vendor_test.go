@@ -7,6 +7,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -17,6 +18,9 @@ import (
 //
 //	git checkout tamago-s390x -- src/vendor/golang.org/x/sys/cpu/cpu_tamago_s390x.go
 func TestTamagoS390xVendorFile(t *testing.T) {
+	if runtime.GOOS == "tamago" {
+		t.Skip("the guest cannot stat the host source tree")
+	}
 	p := filepath.Join("..", "..", "vendor", "golang.org", "x", "sys", "cpu", "cpu_tamago_s390x.go")
 	if _, err := os.Stat(p); err != nil {
 		t.Fatalf("%v: restore it, see the comment of this test", err)

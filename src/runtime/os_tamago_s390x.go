@@ -26,8 +26,8 @@ func cputicks() int64
 // os_linux_s390x.go, which reads the vector facility from the auxiliary
 // vector. Here the facility is detected (STFLE) and synthesized into
 // internal/cpu.HWCap by internal/cpu.osInit, so the check can only run after
-// schedinit has initialized internal/cpu, and after hwinit1, which installs
-// goos.Exit (without it exit would spin).
+// schedinit has initialized internal/cpu. exit needs goos.Exit, which the board
+// must have installed from Hwinit0 on (without it exit would spin).
 func checkS390xCPU() {
 	// Go's minimum machine level is z13, which has the vector facility.
 	// Only STFLE facility 129 is checked here; whether the board enabled

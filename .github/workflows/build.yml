@@ -30,3 +30,7 @@ jobs:
     - name: Run Go distribution tests under tamago/riscv64
       run: |
         GO_BUILDER_NAME=tamago GOOS=tamago GOARCH=riscv64 ./bin/go tool dist test
+    - name: Build std and run Go distribution tests under tamago/s390x
+      run: |
+        GOOS=tamago GOARCH=s390x ./bin/go build std
+        GO_BUILDER_NAME=tamago GOOS=tamago GOARCH=s390x ./bin/go tool dist test

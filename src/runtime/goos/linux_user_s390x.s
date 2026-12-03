@@ -115,7 +115,11 @@ child:
 	// In child, on new stack.
 	XOR	R0, R0
 	MOVD	-32(R15), R7
-	CMPBEQ	R7, $1234, good
+	// Not CMPBEQ R7, $1234: the immediate of the compare-and-branch
+	// instructions is 8 bits signed, and the assembler silently encoded
+	// 1234 as 0xd2 (-46), so every child thread crashed here.
+	CMP	R7, $1234
+	BEQ	good
 	MOVD	R0, 0(R0)	// crash
 
 good:

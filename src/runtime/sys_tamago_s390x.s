@@ -39,9 +39,9 @@ TEXT runtime·rt0_s390x_tamago(SB),NOSPLIT|NOFRAME,$0
 	// Contract: the board installs goos.Exit in Hwinit0 at the latest, since
 	// checkS390xCPU (and any throw) exits; without it exit spins forever.
 	// checkS390xCPU needs internal/cpu, initialized by schedinit, so it
-	// cannot run earlier. Vector instructions (memclr, memmove) run before
-	// it on a CPU lacking facility 129 only if the allocator clears 32-255
-	// bytes by then; tamago/s390x's vx=off TestBoot subtest, in the board
+	// cannot run earlier. Vector instructions (memclr only: memmove_s390x.s
+	// uses none) run before it on a CPU lacking facility 129 only if the
+	// allocator clears 32-255 bytes by then; tamago/s390x's vx=off TestBoot subtest, in the board
 	// repository, is the guard that the exit still happens.
 	BL	runtime·hwinit1(SB)
 	BL	runtime·checkS390xCPU(SB)

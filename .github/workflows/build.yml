@@ -44,10 +44,17 @@ jobs:
         GOOS=linux GOARCH=s390x ./bin/go test -short -count=1 -timeout 20m runtime sync sync/atomic internal/runtime/atomic os net net/http time internal/poll database/sql internal/cpu || true
         echo "=== tamago/s390x ==="
         GOOS=tamago GOARCH=s390x ./bin/go test -short -count=1 -timeout 20m runtime sync sync/atomic internal/runtime/atomic os net net/http time internal/poll database/sql internal/cpu || true
-    # The passing set is guarded; the packages below segfault under
-    # qemu-s390x user mode (run 47061805371) and are excluded until the A/B
-    # step above says whether the fault is the port or qemu. internal/cpu's
-    # TestS390XAgainstCPUInfo also needs /proc/cpuinfo.
+    # The passing set is guarded; the packages below are excluded. A/B result
+    # (run 47106268615, qemu-user 8.2.2): under tamago/s390x runtime, sync,
+    # sync/atomic, internal/runtime/atomic, os, net, time, internal/poll and
+    # database/sql segfault, while as plain linux/s390x sync, sync/atomic,
+    # internal/runtime/atomic, net/http, time, internal/poll, database/sql and
+    # internal/cpu pass (runtime, os and net fail there only on qemu-user
+    # environment tests, without a segfault): the segfault is ours, not
+    # qemu's. net/http fails under tamago for want of sockets (net.SocketFunc
+    # is nil), not by crashing. internal/cpu's TestS390XAgainstCPUInfo needs
+    # /proc/cpuinfo, absent for a tamago guest. Test names are bare package
+    # paths, with an optional :variant.
     - name: Run Go distribution tests under tamago/s390x
       run: |
-        GO_BUILDER_NAME=tamago GOOS=tamago GOARCH=s390x ./bin/go tool dist test -run '!^go_test:(runtime|sync|sync/atomic|internal/runtime/atomic|os|net|net/http|time|internal/poll|database/sql|internal/cpu)$'
+        GO_BUILDER_NAME=tamago GOOS=tamago GOARCH=s390x ./bin/go tool dist test -run '!^(runtime|sync|sync/atomic|internal/runtime/atomic|os|net|net/http|time|internal/poll|database/sql|internal/cpu)(:.*)?$'

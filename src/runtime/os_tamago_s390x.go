@@ -6,7 +6,18 @@
 
 package runtime
 
-import "internal/cpu"
+import (
+	"internal/cpu"
+	"unsafe"
+)
+
+// src/runtime/goos/linux_user_s390x.s lives in another package, so it cannot
+// take g_m from go_asm.h and stores g.m through the literal offset 48. These
+// compile-time assertions fail the build if g.m ever moves.
+const (
+	_ = uint(unsafe.Offsetof(g{}.m) - 48)
+	_ = uint(48 - unsafe.Offsetof(g{}.m))
+)
 
 // defined in asm_s390x.s
 func cputicks() int64
@@ -15,11 +26,14 @@ func cputicks() int64
 // os_linux_s390x.go, which reads the vector facility from the auxiliary
 // vector. Here the facility is detected (STFLE) and synthesized into
 // internal/cpu.HWCap by internal/cpu.osInit, so the check can only run after
-// schedinit has initialized internal/cpu.
+// schedinit has initialized internal/cpu, and after hwinit1, which installs
+// goos.Exit (without it exit would spin).
 func checkS390xCPU() {
 	// Go's minimum machine level is z13, which has the vector facility.
+	// Only STFLE facility 129 is checked here; whether the board enabled
+	// the vector registers in CR0 is not.
 	if !cpu.S390X.HasVX {
-		print("runtime: this CPU has no vector facility (or it is not enabled in CR0), so this program cannot be run\n")
+		print("runtime: STFLE reports no vector facility (facility 129), so this program cannot be run\n")
 		exit(1)
 	}
 }

@@ -36,8 +36,10 @@ TEXT runtime·rt0_s390x_tamago(SB),NOSPLIT|NOFRAME,$0
 	BL	runtime·check(SB)
 	BL	runtime·osinit(SB)
 	BL	runtime·schedinit(SB)
-	BL	runtime·checkS390xCPU(SB)
+	// hwinit1 installs the board's goos.Exit, so checkS390xCPU, which may
+	// exit, must run after it: before, exit would spin forever.
 	BL	runtime·hwinit1(SB)
+	BL	runtime·checkS390xCPU(SB)
 
 	// create a new goroutine to start program
 	MOVD	$runtime·mainPC(SB), R2		// entry

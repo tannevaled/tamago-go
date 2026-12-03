@@ -127,6 +127,9 @@ good:
 	CMPBEQ	R8, $0, nog
 
 	// In child, set up new stack
+	// 48 is offsetof(g.m); go_asm.h here belongs to package goos, so the
+	// literal cannot be named. runtime/os_tamago_s390x.go asserts it at
+	// compile time.
 	MOVD	R7, 48(R8)	// g_m(R8)
 	MOVD	R8, g
 

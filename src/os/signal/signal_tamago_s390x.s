@@ -10,6 +10,10 @@
 // at the same argument address. s390x is big-endian, so the 4 bytes at
 // sig+0(FP) are the HIGH half of the int: shift the low half up (in the
 // callee-owned argument slot) so that sigRelay's 32-bit load sees it.
+//
+// Relay therefore overwrites its own argument slot (legal under ABI0, where
+// the callee owns its arguments): a caller or handler must not reuse the
+// value it stored there after the call.
 TEXT ·Relay(SB),NOSPLIT|NOFRAME,$0-8
 	MOVD	sig+0(FP), R1
 	SLD	$32, R1

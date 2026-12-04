@@ -34,16 +34,6 @@ jobs:
       run: |
         GOOS=tamago GOARCH=s390x ./bin/go build std
         GOOS=tamago GOARCH=s390x ./bin/go vet std
-    # A/B for the packages that segfault under qemu-s390x user mode
-    # (qemu-user-static 8.2.2) with tamago/s390x: the same packages as plain
-    # linux/s390x, then as tamago/s390x. A failure here is a datum, not a
-    # verdict, hence continue-on-error; read the two logs side by side.
-    - name: A/B the crashing packages, linux/s390x then tamago/s390x
-      continue-on-error: true
-      run: |
-        GOOS=linux GOARCH=s390x ./bin/go test -short -count=1 -timeout 20m runtime sync sync/atomic internal/runtime/atomic os net net/http time internal/poll database/sql internal/cpu || true
-        echo "=== tamago/s390x ==="
-        GOOS=tamago GOARCH=s390x ./bin/go test -short -count=1 -timeout 20m runtime sync sync/atomic internal/runtime/atomic os net net/http time internal/poll database/sql internal/cpu || true
     # The passing set is guarded; the packages below are excluded. A/B result
     # (run 47106268615, qemu-user 8.2.2): under tamago/s390x runtime, sync,
     # sync/atomic, internal/runtime/atomic, os, net, time, internal/poll and

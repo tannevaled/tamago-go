@@ -38,16 +38,7 @@ func TestTamagoS390xRelayEndianness(t *testing.T) {
 	if runtime.GOOS == "tamago" {
 		t.Skip("the guest cannot read the host source tree")
 	}
-	b, err := os.ReadFile(filepath.Join("..", "..", "os", "signal", "signal_tamago_s390x.s"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	s := string(b)
-	i := strings.Index(s, "TEXT ·Relay(SB)")
-	if i < 0 {
-		t.Fatal("no Relay in signal_tamago_s390x.s")
-	}
-	body := s[i:]
+	body := asmBody(t, filepath.Join("..", "..", "os", "signal", "signal_tamago_s390x.s"), "TEXT ·Relay(SB)")
 	load := strings.Index(body, "MOVD\tsig+0(FP), R1")
 	shift := strings.Index(body, "SLD\t$32, R1")
 	store := strings.Index(body, "MOVD\tR1, sig+0(FP)")
@@ -55,4 +46,34 @@ func TestTamagoS390xRelayEndianness(t *testing.T) {
 	if load < 0 || !(load < shift && shift < store && store < br) {
 		t.Fatalf("Relay must load the int, SLD $32, store it back, then BR to sigRelay (big-endian low word at +4):\n%s", body)
 	}
+
+	// The shift is only right while sigRelay reads 4 bytes at sig+0(FP).
+	rb := asmBody(t, filepath.Join("..", "..", "runtime", "sys_tamago_s390x.s"), "TEXT runtime·sigRelay(SB)")
+	if !strings.Contains(rb, "MOVWZ\tsig+0(FP), R1") {
+		t.Fatalf("sigRelay must load its argument with the 4-byte MOVWZ sig+0(FP), R1:\n%s", rb)
+	}
+}
+
+// asmBody returns the instructions of the TEXT block that starts with
+// header, up to the next TEXT, without comment lines.
+func asmBody(t *testing.T, file, header string) string {
+	t.Helper()
+	b, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	in := false
+	for _, l := range strings.Split(string(b), "\n") {
+		switch {
+		case strings.HasPrefix(l, "TEXT "):
+			in = strings.HasPrefix(l, header)
+		case in && !strings.HasPrefix(strings.TrimSpace(l), "//"):
+			out = append(out, l)
+		}
+	}
+	if len(out) == 0 {
+		t.Fatalf("no %q in %s", header, file)
+	}
+	return strings.Join(out, "\n")
 }

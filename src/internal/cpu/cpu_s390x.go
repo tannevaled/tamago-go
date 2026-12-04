@@ -193,6 +193,8 @@ func doinit() {
 		}
 	}
 
+	osInit(facilities)
+
 	S390X.HasVX = isSet(HWCap, hwcap_VX)
 
 	if S390X.HasVX {

@@ -1834,6 +1834,7 @@ var cgoEnabled = map[string]bool{
 	"tamago/arm64":    false,
 	"tamago/loong64":  false,
 	"tamago/riscv64":  false,
+	"tamago/s390x":    false,
 	"windows/386":     true,
 	"windows/amd64":   true,
 	"windows/arm64":   true,

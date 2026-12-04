@@ -79,7 +79,8 @@ func archinit(ctxt *ld.Link) {
 	default:
 		ld.Exitf("unknown -H option: %v", ctxt.HeadType)
 
-	case objabi.Hlinux: // s390x ELF
+	case objabi.Hlinux, // s390x ELF
+		objabi.Htamago:
 		ld.Elfinit(ctxt)
 		ld.HEADR = ld.ELFRESERVE
 		if *ld.FlagRound == -1 {

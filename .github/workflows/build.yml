@@ -30,3 +30,29 @@ jobs:
     - name: Run Go distribution tests under tamago/riscv64
       run: |
         GO_BUILDER_NAME=tamago GOOS=tamago GOARCH=riscv64 ./bin/go tool dist test
+    - name: Build and vet std for tamago/s390x
+      run: |
+        GOOS=tamago GOARCH=s390x ./bin/go build std
+        GOOS=tamago GOARCH=s390x ./bin/go vet std
+    # The passing set is guarded; the packages below are excluded. A/B result
+    # (run 47106268615, qemu-user 8.2.2): under tamago/s390x runtime, sync,
+    # sync/atomic, internal/runtime/atomic, os, net, time, internal/poll and
+    # database/sql segfault, while as plain linux/s390x sync, sync/atomic,
+    # internal/runtime/atomic, net/http, time, internal/poll, database/sql and
+    # internal/cpu pass (runtime, os and net fail there only on qemu-user
+    # environment tests, without a segfault): the segfault is ours, not
+    # qemu's. net/http fails under tamago for want of sockets (net.SocketFunc
+    # is nil), not by crashing. internal/cpu's TestS390XAgainstCPUInfo needs
+    # /proc/cpuinfo, absent for a tamago guest. Test names are bare package
+    # paths, with an optional :variant.
+    # Root cause of the segfaults (localised under qemu-user 10.0.13 with
+    # -d in_asm: the last instructions are goos.clone's sentinel test): in
+    # runtime/goos/linux_user_s390x.s, CMPBEQ R7, $1234 encoded the immediate
+    # as 0xd2 (-46, 8 bits signed), so every new M crashed at once. Fixed with
+    # CMP/BEQ; runtime, sync, sync/atomic, internal/runtime/atomic, time,
+    # internal/poll and database/sql now pass under tamago/s390x. Still
+    # excluded, for want of sockets or /proc (not crashes): os, net, net/http,
+    # internal/cpu.
+    - name: Run Go distribution tests under tamago/s390x
+      run: |
+        GO_BUILDER_NAME=tamago GOOS=tamago GOARCH=s390x ./bin/go tool dist test -run '!^(os|net|net/http|internal/cpu)(:.*)?$'

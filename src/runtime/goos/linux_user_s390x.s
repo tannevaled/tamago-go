@@ -38,6 +38,15 @@ TEXT ·CPUInit(SB),NOSPLIT|NOFRAME,$0
 	MOVD	$SYS_mmap, R1
 	SYSCALL
 
+	// Without MAP_FIXED the address is only a hint: fail loudly unless
+	// the kernel returned exactly RamStart. This also covers errors, as
+	// -4095..-1 (-errno) never equals a valid RamStart.
+	MOVD	·RamStart(SB), R5
+	CMP	R2, R5
+	BEQ	mapped
+	MOVD	R0, 0(R0)	// crash: the stack would be unmapped
+
+mapped:
 	// set stack pointer
 	MOVD	·RamStart(SB), R15
 	MOVD	·RamSize(SB), R5

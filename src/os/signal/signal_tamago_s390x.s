@@ -5,5 +5,13 @@
 #include "textflag.h"
 
 // func Relay(sig syscall.Signal)
+//
+// syscall.Signal is an int (8 bytes) while runtime·sigRelay takes a uint32
+// at the same argument address. s390x is big-endian, so the 4 bytes at
+// sig+0(FP) are the HIGH half of the int: shift the low half up (in the
+// callee-owned argument slot) so that sigRelay's 32-bit load sees it.
 TEXT ·Relay(SB),NOSPLIT|NOFRAME,$0-8
+	MOVD	sig+0(FP), R1
+	SLD	$32, R1
+	MOVD	R1, sig+0(FP)
 	BR	runtime·sigRelay(SB)
